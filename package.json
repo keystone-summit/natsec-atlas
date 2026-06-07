@@ -1,0 +1,9 @@
+{
+  "name": "natsec-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static US National Security / geopolitics learning atlas, PIN-gated via a single scrypt+HMAC serverless auth endpoint. Personal project — separate from OsteoStrong.",
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NatSec Atlas — Sign In</title>
+<style>
+  :root{--bg:#0e131a;--panel:#19212b;--ink:#e9eef4;--muted:#94a3b2;--accent:#4d9de0;--line:#2a3744;--bad:#e0594d}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:radial-gradient(circle at 50% -10%,#16283a,#0e131a 60%);color:var(--ink);
+       min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:34px 30px;
+       width:100%;max-width:360px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+  .logo{font-size:40px;margin-bottom:10px}
+  h1{font-size:20px;margin-bottom:6px}
+  p.sub{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:22px}
+  input{width:100%;padding:14px 16px;font-size:22px;letter-spacing:.4em;text-align:center;
+        background:#0e141c;border:1px solid var(--line);border-radius:12px;color:var(--ink);
+        outline:none;margin-bottom:14px}
+  input:focus{border-color:var(--accent)}
+  button{width:100%;padding:13px;font-size:15px;font-weight:700;border:0;border-radius:12px;
+         background:var(--accent);color:#08121c;cursor:pointer;transition:.15s}
+  button:hover{filter:brightness(1.08)}
+  button:disabled{opacity:.5;cursor:default}
+  .err{color:var(--bad);font-size:13px;min-height:18px;margin-top:12px}
+  .foot{color:var(--muted);font-size:11px;margin-top:18px;line-height:1.5}
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="logo">🌍</div>
+    <h1>NatSec Atlas</h1>
+    <p class="sub">Enter your PIN to continue.</p>
+    <form id="f" autocomplete="off">
+      <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*"
+             maxlength="8" placeholder="••••••" aria-label="PIN" autofocus>
+      <button id="go" type="submit">Sign In</button>
+    </form>
+    <div class="err" id="err"></div>
+    <div class="foot">Private learning tool · PIN-gated</div>
+  </div>
+
+<script>
+  var TOKEN_KEY = "natsec_session";
+  var pin = document.getElementById("pin");
+  var err = document.getElementById("err");
+  var go  = document.getElementById("go");
+
+  // Already signed in? Skip straight to the atlas.
+  (function(){
+    try {
+      var t = localStorage.getItem(TOKEN_KEY);
+      if (!t) return;
+      fetch("/api/auth-verify", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ token: t })
+      }).then(function(r){ return r.json(); }).then(function(d){
+        if (d && d.valid) location.replace("index.html");
+      }).catch(function(){});
+    } catch(e){}
+  })();
+
+  document.getElementById("f").addEventListener("submit", function(e){
+    e.preventDefault();
+    err.textContent = "";
+    var v = (pin.value || "").trim();
+    if (!/^[0-9]{4,8}$/.test(v)) { err.textContent = "PIN is 4–8 digits."; return; }
+    go.disabled = true; go.textContent = "Checking…";
+    fetch("/api/auth-verify", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ pin: v })
+    }).then(function(r){ return r.json().then(function(d){ return { s:r.status, d:d }; }); })
+      .then(function(res){
+        if (res.d && res.d.ok && res.d.token) {
+          try { localStorage.setItem(TOKEN_KEY, res.d.token); } catch(e){}
+          location.replace("index.html");
+          return;
+        }
+        err.textContent = (res.d && res.d.error) || "Sign-in failed.";
+        go.disabled = false; go.textContent = "Sign In";
+        pin.value = ""; pin.focus();
+      })
+      .catch(function(){
+        err.textContent = "Network error — try again.";
+        go.disabled = false; go.textContent = "Sign In";
+      });
+  });
+</script>
+</body>
+</html>

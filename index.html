@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- natsec-auth-gate: redirect to login.html unless a valid natsec_session token is present -->
+<script>
+(function(){
+  var KEY="natsec_session";
+  document.documentElement.style.visibility="hidden";
+  function leave(){ try{localStorage.removeItem(KEY);}catch(e){} location.replace("login.html"); }
+  var t; try{ t=localStorage.getItem(KEY); }catch(e){ t=null; }
+  if(!t){ leave(); return; }
+  fetch("/api/auth-verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:t})})
+    .then(function(r){return r.json();})
+    .then(function(d){ if(d&&d.valid){ document.documentElement.style.visibility=""; } else { leave(); } })
+    .catch(function(){ document.documentElement.style.visibility=""; });
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>US National Security — Atlas & Trainer</title>
+<style>
+  :root{--bg:#0e131a;--panel:#19212b;--ink:#e9eef4;--muted:#94a3b2;--accent:#4d9de0;--line:#2a3744;--gold:#d9a441}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:radial-gradient(circle at 50% -10%,#16283a,#0e131a 60%);color:var(--ink);
+       min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:32px 18px 40px}
+  .head{text-align:center;max-width:680px;margin-bottom:28px}
+  h1{font-size:26px;margin-bottom:8px}
+  .head p{color:var(--muted);font-size:14px;line-height:1.6}
+  .cards{display:grid;grid-template-columns:1fr;gap:18px;width:100%;max-width:760px}
+  @media(min-width:620px){.cards{grid-template-columns:1fr 1fr}}
+  a.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:18px;
+         padding:24px;text-decoration:none;color:var(--ink);transition:.15s}
+  a.card:hover{border-color:var(--accent);transform:translateY(-3px)}
+  .icon{font-size:38px;margin-bottom:12px}
+  a.card h2{font-size:19px;margin-bottom:8px;color:#fff}
+  a.card p{font-size:13.5px;color:var(--muted);line-height:1.55;margin-bottom:14px}
+  .go{display:inline-block;font-size:13px;font-weight:700;color:var(--accent)}
+  .tag{display:inline-block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;
+       color:var(--gold);background:#222d39;padding:3px 9px;border-radius:20px;margin-bottom:12px}
+  .foot{margin-top:30px;max-width:680px;text-align:center;font-size:11px;color:var(--muted);line-height:1.5}
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1>🌍 US National Security — Atlas & Trainer</h1>
+    <p>An interactive learning suite on the foreign-policy landscape as of early–mid 2026: great-power competition, conflict, terrorism, narcotics, economic & currency wars, and the linkages that connect them. Pick a tool below.</p>
+  </div>
+
+  <div class="cards">
+    <a class="card" href="trainer.html">
+      <div class="icon">🎯</div>
+      <span class="tag">Full Trainer</span>
+      <h2>Atlas & Learning Trainer</h2>
+      <p>Read-through briefs on 21 issues, a clickable world map with country dossiers (leaders, power & US-friendliness, politics/economics/military/influence), cartels & terror groups, NGOs, multi-tier linkage diagrams, a curated 2026 event-heat layer, scenario & quiz drills, and a clickable glossary.</p>
+      <span class="go">Open the trainer →</span>
+    </a>
+
+    <a class="card" href="map.html">
+      <div class="icon">🗺️</div>
+      <span class="tag">Reference Map</span>
+      <h2>Full-Screen World Map</h2>
+      <p>A clean, professional full-browser map: all 177 countries (each colored by continent), real ocean & sea geometry with named waters, continent groupings (incl. Eurasia = Europe + Asia) with a "what each includes" panel, and zoom / pan / pinch controls.</p>
+      <span class="go">Open the map →</span>
+    </a>
+  </div>
+
+  <div class="foot">
+    Educational self-study tool. Content reflects open-source reporting and US government sources as of early–mid 2026 and is simplified for learning. Power/friendliness scores are illustrative composites, not official indices. Map geometry: Natural Earth (public domain). Verify specifics against primary sources before relying on them — geopolitics changes fast.
+  </div>
+</body>
+</html>
